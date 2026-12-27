@@ -21,6 +21,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet-geosearch/dist/geosearch.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import { RadialClusters } from './radialClusters';
 import 'leaflet.markercluster';
 import {
     type TileLayerOffline,
@@ -177,6 +178,7 @@ export class MapContainer {
     public ongoingChanges = 0;
     public freezeMap: boolean = false;
     private plugin: MapViewPlugin;
+    private readonly radial = new RadialClusters(this);
     /** The default state as saved in the plugin settings, or something else that the view sets */
     public defaultState: MapState;
     public lastRealTimeLocation: RealTimeLocation = null;
@@ -358,6 +360,7 @@ export class MapContainer {
     onClose() {
         this.isOpen = false;
         unregisterLocationUpdates(this);
+        this.radial.closePinRing?.();
     }
 
     /**
@@ -770,7 +773,13 @@ export class MapContainer {
 
         if (this.settings.showClusterPreview) {
             this.display.clusterGroup.on('clustermouseover', (event) => {
-                if (!utils.isMobile(this.app))
+                if (
+                    !utils.isMobile(this.app) &&
+                    !(
+                        this.state.radialClusters &&
+                        this.radial.openPinRing(event)
+                    )
+                )
                     this.openClusterPreviewPopup(event);
             });
             this.display.clusterGroup.on('clustercontextmenu', (event) => {
@@ -871,6 +880,16 @@ export class MapContainer {
         );
         const forceRecreate = state.markerLabels != this.state.markerLabels;
         this.state = structuredClone(state);
+
+        if (!state.radialClusters) this.radial.closePinRing?.();
+        this.display.map
+            .getContainer()
+            .classList.toggle(
+                'mv-radial-enabled',
+                !!state.radialClusters &&
+                    this.settings.showClusterPreview &&
+                    !utils.isMobile(this.app),
+            );
 
         // forceRecreate means we want to reset the layers before calling the real updateMapLayers
         if (forceRecreate) this.updateMapLayers([]);
@@ -1110,6 +1129,8 @@ export class MapContainer {
             }
             // The other case, of a click while in mobile, is handled in addPopupHandlingEvents
         });
+        if (this.settings.showClusterPreview && !utils.isMobile(this.app))
+            this.radial.register(newMarker, marker);
         newMarker.on('mousedown', (event: leaflet.LeafletMouseEvent) => {
             // Middle click is supported only on mousedown and not on click, so we're checking for it here
             if (event.originalEvent.button === 1)

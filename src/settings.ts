@@ -181,6 +181,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
         followActiveNote: false,
         followMyLocation: false,
         embeddedHeight: 300,
+        radialClusters: false,
         autoFit: false,
         lock: false,
         showLinks: false,

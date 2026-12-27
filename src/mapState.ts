@@ -18,6 +18,7 @@ export type MapState = {
     /** Used for embedded maps when >0 */
     embeddedHeight: number;
     /** Ignore the zoom level and force auto-fit */
+    radialClusters?: boolean;
     autoFit: boolean;
     /** Do not allow panning & zooming the map */
     lock: boolean;
@@ -84,6 +85,7 @@ export function areStatesEqual(
         state1.mapZoom === state2.mapZoom &&
         state1.chosenMapSource === state2.chosenMapSource &&
         state1.embeddedHeight === state2.embeddedHeight &&
+        !!state1.radialClusters === !!state2.radialClusters &&
         state1.autoFit === state2.autoFit &&
         state1.lock === state2.lock &&
         state1.linkColor == state2.linkColor &&
@@ -102,6 +104,9 @@ export function stateToRawObject(state: MapState) {
         centerLat: state.mapCenter.lat,
         centerLng: state.mapCenter.lng,
         query: state.query,
+        ...(state.radialClusters !== undefined && {
+            radialClusters: state.radialClusters,
+        }),
         chosenMapSource: state.chosenMapSource,
         autoFit: state.autoFit,
         lock: state.lock,
@@ -128,6 +133,10 @@ export function stateFromParsedUrl(obj: any) {
                   )
                 : null,
         query: obj.query,
+        ...(obj?.radialClusters != null && {
+            radialClusters:
+                obj.radialClusters === true || obj.radialClusters === 'true',
+        }),
         chosenMapSource:
             obj.chosenMapSource != null ? parseInt(obj.chosenMapSource) : null,
         autoFit: obj?.autoFit,

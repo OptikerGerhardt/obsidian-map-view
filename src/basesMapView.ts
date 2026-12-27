@@ -2,7 +2,7 @@ import {
     BasesView,
     QueryController,
     type MarkdownPostProcessorContext,
-    type ViewOption,
+    type BasesAllOptions as ViewOption,
 } from 'obsidian';
 
 import { type PluginSettings } from 'src/settings';
@@ -209,6 +209,12 @@ export class BasesMapView extends BasesView {
                         ),
                         default:
                             settings.defaultState.chosenMapSource.toString(),
+                    },
+                    {
+                        displayName: 'Radial Cluster Preview',
+                        key: 'radialClusters',
+                        type: 'toggle',
+                        default: false,
                     },
                     {
                         displayName: 'Embedded Height',

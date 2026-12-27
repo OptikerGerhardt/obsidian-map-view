@@ -1,0 +1,119 @@
+.leaflet-container.mv-radial-enabled:where(
+        :not(.leaflet-zoom-anim, .leaflet-cluster-anim)
+    )
+    .marker-cluster {
+    clip-path: circle(50% at 50% 50%);
+    transition: clip-path 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.leaflet-container.mv-radial-enabled .marker-cluster > div {
+    transition: transform 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.leaflet-container.mv-radial-enabled .marker-cluster.mv-ring-center {
+    clip-path: circle(34% at 50% 50%);
+}
+.mv-ring-center > div {
+    transform: scale(0.68);
+}
+.mv-pin-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 980;
+    pointer-events: none;
+}
+/* Transparent annulus catches gap clicks, leaving the central cluster clickable. */
+.mv-pin-ring::before {
+    content: '';
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    transform: translate(-50%, -50%);
+    width: 112px;
+    height: 112px;
+    clip-path: path(
+        evenodd,
+        'M0 56a56 56 0 1 0 112 0a56 56 0 1 0 -112 0Z M46 56a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z'
+    );
+    pointer-events: auto;
+}
+.mv-pin-ring .mv-ring-item {
+    position: absolute;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    transform-origin: 0 0;
+    pointer-events: none;
+    cursor: pointer;
+    scale: 1;
+    opacity: 1;
+    transition:
+        scale 150ms ease-out,
+        opacity 150ms ease-out;
+}
+@starting-style {
+    .mv-pin-ring .mv-ring-item {
+        scale: 0.1;
+        opacity: 0;
+    }
+}
+.mv-pin-ring.mv-ring-leaving .mv-ring-item {
+    scale: 0;
+    opacity: 0;
+    transition-timing-function: ease-in;
+}
+.mv-pin-ring.mv-ring-leaving::before,
+.mv-pin-ring.mv-ring-leaving * {
+    pointer-events: none !important;
+}
+.mv-pin-ring .mv-ring-item:not(.mv-active) {
+    z-index: 1 !important;
+}
+.mv-pin-ring .mv-ring-item.mv-active {
+    z-index: 10 !important;
+}
+.mv-pin-ring .mv-ring-item:not(.mv-active) .mv-ring-face {
+    transition-duration: 85ms;
+}
+
+.mv-pin-ring .mv-ring-item .mv-ring-face {
+    position: absolute;
+    margin: 0 !important;
+    left: -17px;
+    top: -42px;
+    transform-origin: 17px 42px;
+    transform: rotate(var(--rotation)) translateY(var(--mv-face-offset))
+        scale(var(--mv-face-size));
+    scale: 1;
+    translate: 0 0;
+    pointer-events: auto;
+    transition: transform 195ms ease-out;
+}
+.mv-ring-face > :is(svg, i, .mv-emoji-icon, .mv-pin-cover) {
+    rotate: calc(-1 * var(--rotation));
+}
+.mv-pin-ring .mv-ring-item.mv-active .mv-ring-face {
+    transform: rotate(var(--rotation)) scale(2.33);
+}
+.mv-ring-caption {
+    position: absolute;
+    z-index: 12;
+    pointer-events: none;
+    max-width: min(230px, 94%);
+    text-align: center;
+    color: white;
+    font: 600 13px/1.2 var(--font-interface);
+    text-shadow:
+        0 1px 3px #111,
+        0 0 4px #111;
+    overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mv-pin-ring .mv-ring-item,
+    .mv-ring-face,
+    .leaflet-container.mv-radial-enabled .marker-cluster,
+    .leaflet-container.mv-radial-enabled .marker-cluster > div {
+        animation: none !important;
+        transition: none !important;
+    }
+}

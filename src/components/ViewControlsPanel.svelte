@@ -368,6 +368,12 @@
                         >
                             Fit
                         </button>
+                        <label
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.radialClusters}
+                            /> Radial Cluster Preview</label
+                        >
                         <div class="graph-control-toggle-div">
                             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                             <div
