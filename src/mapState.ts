@@ -14,6 +14,7 @@ export type MapState = {
     chosenMapSource: number;
     forceHistorySave: boolean;
     followActiveNote: boolean;
+    dragPins?: boolean;
     followMyLocation: boolean;
     /** Used for embedded maps when >0 */
     embeddedHeight: number;
@@ -89,6 +90,7 @@ export function areStatesEqual(
         state1.linkColor == state2.linkColor &&
         state1.showLinks == state2.showLinks &&
         state1.followActiveNote == state2.followActiveNote &&
+        !!state1.dragPins === !!state2.dragPins &&
         state1.followMyLocation == state2.followMyLocation &&
         (state1.markerLabels || 'off') == (state2.markerLabels || 'off') &&
         state1.editMode == state2.editMode
@@ -101,6 +103,7 @@ export function stateToRawObject(state: MapState) {
         mapZoom: state.mapZoom,
         centerLat: state.mapCenter.lat,
         centerLng: state.mapCenter.lng,
+        ...(state.dragPins !== undefined && { dragPins: state.dragPins }),
         query: state.query,
         chosenMapSource: state.chosenMapSource,
         autoFit: state.autoFit,
@@ -127,6 +130,9 @@ export function stateFromParsedUrl(obj: any) {
                       parseFloat(obj.centerLng),
                   )
                 : null,
+        ...(obj?.dragPins != null && {
+            dragPins: obj.dragPins === true || obj.dragPins === 'true',
+        }),
         query: obj.query,
         chosenMapSource:
             obj.chosenMapSource != null ? parseInt(obj.chosenMapSource) : null,

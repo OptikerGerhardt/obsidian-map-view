@@ -179,6 +179,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
         chosenMapSource: 0,
         forceHistorySave: false,
         followActiveNote: false,
+        dragPins: false,
         followMyLocation: false,
         embeddedHeight: 300,
         autoFit: false,

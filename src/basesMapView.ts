@@ -2,7 +2,7 @@ import {
     BasesView,
     QueryController,
     type MarkdownPostProcessorContext,
-    type ViewOption,
+    type BasesAllOptions as ViewOption,
 } from 'obsidian';
 
 import { type PluginSettings } from 'src/settings';
@@ -218,6 +218,12 @@ export class BasesMapView extends BasesView {
                         max: 800,
                         step: 25,
                         default: settings.defaultState.embeddedHeight,
+                    },
+                    {
+                        displayName: 'Drag Pins in Edit Mode',
+                        key: 'dragPins',
+                        type: 'toggle',
+                        default: false,
                     },
                     {
                         displayName: 'Follow My Location',

@@ -28,6 +28,7 @@ import {
     hasTile,
 } from 'leaflet.offline';
 import { mount, unmount } from 'svelte';
+import { PinDrag } from './pinDrag';
 import * as consts from 'src/consts';
 import {
     type MapState,
@@ -107,6 +108,7 @@ export type ViewSettings = {
 
 export class MapContainer {
     private app: App;
+    private readonly drag = new PinDrag(this, () => this.app);
     public settings: PluginSettings;
     public viewSettings: ViewSettings;
     private parentEl: HTMLElement;
@@ -356,6 +358,7 @@ export class MapContainer {
     }
 
     onClose() {
+        this.drag.cancel();
         this.isOpen = false;
         unregisterLocationUpdates(this);
     }
@@ -1125,10 +1128,20 @@ export class MapContainer {
         });
 
         this.addPopupHandlingEvents(newMarker, marker, 'element');
+        if (!utils.isMobile(this.app))
+            newMarker.on('mapview:preview', (event) => {
+                const { element, close } = event as unknown as {
+                    element: HTMLElement;
+                    close: () => void;
+                };
+                this.drag.bind(element, marker, close);
+            });
         newMarker.on('remove', (_event: leaflet.LeafletMouseEvent) => {
             this.closeMarkerPopup(true);
         });
         newMarker.on('add', (_event: leaflet.LeafletEvent) => {
+            if (!utils.isMobile(this.app))
+                this.drag.bind(newMarker.getElement(), marker);
             newMarker
                 .getElement()
                 .addEventListener('contextmenu', (ev: MouseEvent) => {
