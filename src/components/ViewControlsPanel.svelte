@@ -412,6 +412,7 @@
                             <option value="off">No labels</option>
                             <option value="left">Left labels</option>
                             <option value="right">Right labels</option>
+                            <option value="bottom">Names below pins</option>
                         </select>
                     {/if}
                 </ViewCollapsibleSection>

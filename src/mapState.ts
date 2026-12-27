@@ -26,7 +26,7 @@ export type MapState = {
     /** Color to use for edges */
     linkColor: string;
     /** Marker labels */
-    markerLabels: 'off' | 'left' | 'right';
+    markerLabels: 'off' | 'left' | 'right' | 'bottom';
     editMode: boolean;
 };
 

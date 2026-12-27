@@ -116,6 +116,21 @@ a.mv-icon-button.on {
     box-shadow: 0 2px 8px var(--background-modifier-box-shadow);
 }
 
+.leaflet-marker-icon .mv-pin-name {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-top: 3px;
+    color: white;
+    text-shadow:
+        0 1px 3px #111,
+        0 0 4px #111;
+    font: 600 12px/1.2 var(--font-interface);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
 .mv-marker-label {
     padding: 2px 6px;
 }

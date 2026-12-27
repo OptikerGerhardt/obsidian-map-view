@@ -195,3 +195,10 @@ describe('getCodeBlock', () => {
         expect(json.mapZoom).toBe(10);
     });
 });
+
+it('keeps below-pin labels distinct from side labels across serialization', () => {
+    const s = baseState();
+    s.markerLabels = 'bottom';
+    expect(stateFromParsedUrl(stateToRawObject(s)).markerLabels).toBe('bottom');
+    expect(areStatesEqual(s, { ...s, markerLabels: 'left' })).toBe(false);
+});

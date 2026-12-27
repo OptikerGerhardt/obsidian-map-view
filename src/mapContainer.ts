@@ -1089,7 +1089,18 @@ export class MapContainer {
             opacity: marker.opacity,
         });
 
-        if (this.state.markerLabels && this.state.markerLabels != 'off')
+        if (this.state.markerLabels === 'bottom') {
+            if (marker.opacity !== 0) {
+                newMarker.on('add', () => {
+                    const pin = newMarker.getElement();
+                    if (!pin || pin.querySelector('.mv-pin-name')) return;
+                    const label = pin.ownerDocument.createElement('span');
+                    label.className = 'mv-pin-name';
+                    label.textContent = marker.name;
+                    pin.appendChild(label);
+                });
+            }
+        } else if (this.state.markerLabels && this.state.markerLabels != 'off')
             newMarker.bindTooltip(marker.name, {
                 permanent: true,
                 direction: this.state.markerLabels,

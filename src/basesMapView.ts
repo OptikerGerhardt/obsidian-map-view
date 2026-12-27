@@ -2,7 +2,7 @@ import {
     BasesView,
     QueryController,
     type MarkdownPostProcessorContext,
-    type ViewOption,
+    type BasesAllOptions as ViewOption,
 } from 'obsidian';
 
 import { type PluginSettings } from 'src/settings';
@@ -233,6 +233,7 @@ export class BasesMapView extends BasesView {
                             off: 'No labels',
                             left: 'Left labels',
                             right: 'Right labels',
+                            bottom: 'Names below pins',
                         },
                         default: settings.defaultState.markerLabels,
                     },
