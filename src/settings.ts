@@ -80,6 +80,11 @@ export type PluginSettings = {
     offlineMaxStorageGb: number;
     loadLayersAhead: boolean;
     handleGeoJsonCodeBlocks: boolean;
+    indexLocatedGeoJson?: boolean;
+    geoJsonEmbedHeight?: number;
+    geoJsonEmbedUnlocked?: boolean;
+    geoJsonIncludeNote?: boolean;
+    useFeatureStyles?: boolean;
 };
 
 export type DepracatedFields = {
@@ -186,6 +191,12 @@ export const DEFAULT_SETTINGS: PluginSettings = {
         showLinks: false,
         linkColor: 'red',
         markerLabels: 'off',
+        pictureInMarker: false,
+        pictureProperty: '',
+        radialClusters: false,
+        areaPreviews: false,
+        plainMarkerNames: false,
+        dragPins: false,
         editMode: false,
     },
     savedStates: [],
@@ -407,11 +418,8 @@ export function removeLegacyPresets1(
         settings.urlParsingRules.splice(googleMapsParsingRule, 1);
         return true;
     }
-    if (
-        settings.mapSources.findIndex(
-            (item) => item.name == DEFAULT_SETTINGS.mapSources[0].name,
-        ) === -1
-    ) {
+    // A configured source can be renamed or replaced without shifting preset indices.
+    if (!settings.mapSources.length) {
         settings.mapSources.unshift(DEFAULT_SETTINGS.mapSources[0]);
         return true;
     }

@@ -27,6 +27,12 @@ export type MapState = {
     linkColor: string;
     /** Marker labels */
     markerLabels: 'off' | 'left' | 'right';
+    pictureInMarker?: boolean;
+    pictureProperty?: string;
+    radialClusters?: boolean;
+    areaPreviews?: boolean;
+    plainMarkerNames?: boolean;
+    dragPins?: boolean;
     editMode: boolean;
 };
 
@@ -91,10 +97,21 @@ export function areStatesEqual(
         state1.followActiveNote == state2.followActiveNote &&
         state1.followMyLocation == state2.followMyLocation &&
         (state1.markerLabels || 'off') == (state2.markerLabels || 'off') &&
+        sameMarkerOptions(state1, state2) &&
         state1.editMode == state2.editMode
     );
 }
 
+export function sameMarkerOptions(a: MapState, b: MapState) {
+    return (
+        !!a.pictureInMarker === !!b.pictureInMarker &&
+        (a.pictureProperty ?? '') === (b.pictureProperty ?? '') &&
+        !!a.radialClusters === !!b.radialClusters &&
+        !!a.areaPreviews === !!b.areaPreviews &&
+        !!a.plainMarkerNames === !!b.plainMarkerNames &&
+        !!a.dragPins === !!b.dragPins
+    );
+}
 export function stateToRawObject(state: MapState) {
     return {
         name: state.name,
@@ -108,6 +125,23 @@ export function stateToRawObject(state: MapState) {
         showLinks: state.showLinks,
         linkColor: state.linkColor,
         markerLabels: state.markerLabels,
+        ...(state.pictureInMarker !== undefined && {
+            pictureInMarker: state.pictureInMarker,
+        }),
+        ...(state.pictureProperty !== undefined && {
+            pictureProperty: state.pictureProperty,
+        }),
+        ...(state.radialClusters !== undefined && {
+            radialClusters: state.radialClusters,
+        }),
+        ...(state.areaPreviews !== undefined && {
+            areaPreviews: state.areaPreviews,
+        }),
+        ...(state.plainMarkerNames !== undefined && {
+            plainMarkerNames: state.plainMarkerNames,
+        }),
+        ...(state.dragPins !== undefined && { dragPins: state.dragPins }),
+
         ...(state.embeddedHeight && { embeddedHeight: state.embeddedHeight }),
     };
 }
@@ -138,6 +172,30 @@ export function stateFromParsedUrl(obj: any) {
                 : false,
         linkColor: obj?.linkColor,
         markerLabels: obj?.markerLabels,
+        ...(obj?.pictureInMarker != null && {
+            pictureInMarker:
+                obj.pictureInMarker === true || obj.pictureInMarker === 'true',
+        }),
+        ...(typeof obj?.pictureProperty === 'string' && {
+            pictureProperty: obj.pictureProperty,
+        }),
+        ...(obj?.radialClusters != null && {
+            radialClusters:
+                obj.radialClusters === true || obj.radialClusters === 'true',
+        }),
+        ...(obj?.areaPreviews != null && {
+            areaPreviews:
+                obj.areaPreviews === true || obj.areaPreviews === 'true',
+        }),
+        ...(obj?.plainMarkerNames != null && {
+            plainMarkerNames:
+                obj.plainMarkerNames === true ||
+                obj.plainMarkerNames === 'true',
+        }),
+        ...(obj?.dragPins != null && {
+            dragPins: obj.dragPins === true || obj.dragPins === 'true',
+        }),
+
         ...(obj.embeddedHeight && {
             embeddedHeight: parseInt(obj.embeddedHeight),
         }),

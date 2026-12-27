@@ -784,6 +784,46 @@ export class SettingsTab extends PluginSettingTab {
                         await this.plugin.saveSettings();
                     });
             });
+        for (const [key, label] of [
+            [
+                'indexLocatedGeoJson',
+                'Index GeoJSON in notes with a location property (restart required)',
+            ],
+            ['geoJsonEmbedUnlocked', 'Unlock embedded GeoJSON maps'],
+            [
+                'geoJsonIncludeNote',
+                'Include note markers when GeoJSON is the only code block',
+            ],
+            [
+                'useFeatureStyles',
+                'Use GeoJSON feature styles (stroke, stroke-width, stroke-opacity, stroke-dasharray, fill, fill-opacity)',
+            ],
+        ] as const) {
+            new Setting(containerEl).setName(label).addToggle((toggle) =>
+                toggle
+                    .setValue(!!this.plugin.settings[key])
+                    .onChange(async (value) => {
+                        this.plugin.settings[key] = value;
+                        await this.plugin.saveSettings();
+                    }),
+            );
+        }
+        new Setting(containerEl)
+            .setName('GeoJSON map height (px)')
+            .addText((input) =>
+                input
+                    .setPlaceholder('Use view height')
+                    .setValue(
+                        String(this.plugin.settings.geoJsonEmbedHeight ?? ''),
+                    )
+                    .onChange(async (value) => {
+                        if (value && !/^\d+$/.test(value)) return;
+                        this.plugin.settings.geoJsonEmbedHeight = value
+                            ? Math.min(2000, Math.max(50, Number(value)))
+                            : undefined;
+                        await this.plugin.saveSettings();
+                    }),
+            );
         new Setting(containerEl)
             .setName('Handle supported path embeds')
             .setDesc(

@@ -157,7 +157,11 @@ export async function buildGeoJsonLayers(
         if (file.extension === 'md') {
             const metadata = app.metadataCache.getFileCache(file);
             const frontMatter = metadata?.frontmatter;
-            if (hasFrontMatterLocations(frontMatter, metadata, settings)) {
+            if (
+                hasFrontMatterLocations(frontMatter, metadata, settings) ||
+                (settings.indexLocatedGeoJson &&
+                    frontMatter?.[settings.frontMatterKey] != null)
+            ) {
                 // Search for an inline GeoJSON
                 const content = await app.vault.read(file);
                 const matches = content.matchAll(regex.INLINE_GEOJSON);

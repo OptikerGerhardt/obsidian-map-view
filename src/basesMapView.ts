@@ -2,7 +2,7 @@ import {
     BasesView,
     QueryController,
     type MarkdownPostProcessorContext,
-    type ViewOption,
+    type BasesAllOptions as ViewOption,
 } from 'obsidian';
 
 import { type PluginSettings } from 'src/settings';
@@ -77,7 +77,7 @@ export class BasesMapView extends BasesView {
     }
 
     onunload() {
-        // TODO
+        this.mapContainer.onClose();
     }
 
     setHeight(height: number) {
@@ -235,6 +235,43 @@ export class BasesMapView extends BasesView {
                             right: 'Right labels',
                         },
                         default: settings.defaultState.markerLabels,
+                    },
+                    {
+                        displayName: 'Picture in Marker',
+                        key: 'pictureInMarker',
+                        type: 'toggle',
+                        default: false,
+                    },
+                    {
+                        displayName: 'Picture Property',
+                        key: 'pictureProperty',
+                        type: 'text',
+                        default: '',
+                        placeholder: 'Leave empty for first picture in file',
+                    },
+                    {
+                        displayName: 'Radial Cluster Preview',
+                        key: 'radialClusters',
+                        type: 'toggle',
+                        default: false,
+                    },
+                    {
+                        displayName: 'Preview Zero-Opacity Markers',
+                        key: 'areaPreviews',
+                        type: 'toggle',
+                        default: false,
+                    },
+                    {
+                        displayName: 'Names Below Pins',
+                        key: 'plainMarkerNames',
+                        type: 'toggle',
+                        default: false,
+                    },
+                    {
+                        displayName: 'Drag Pins in Edit Mode',
+                        key: 'dragPins',
+                        type: 'toggle',
+                        default: false,
                     },
                     // {
                     // 	displayName: 'Show Edit Controls',
