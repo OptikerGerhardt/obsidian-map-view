@@ -2,7 +2,7 @@ import {
     BasesView,
     QueryController,
     type MarkdownPostProcessorContext,
-    type ViewOption,
+    type BasesAllOptions as ViewOption,
 } from 'obsidian';
 
 import { type PluginSettings } from 'src/settings';
@@ -224,6 +224,12 @@ export class BasesMapView extends BasesView {
                         key: 'followMyLocation',
                         type: 'toggle',
                         default: settings.defaultState.followMyLocation,
+                    },
+                    {
+                        displayName: 'Preview Zero-Opacity Markers',
+                        key: 'areaPreviews',
+                        type: 'toggle',
+                        default: false,
                     },
                     {
                         displayName: 'Labels',

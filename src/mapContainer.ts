@@ -17,6 +17,7 @@ import * as leafletFullscreen from 'leaflet-fullscreen';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
 
+import { AreaPreviews } from './areaPreviews';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-geosearch/dist/geosearch.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -108,6 +109,7 @@ export type ViewSettings = {
 export class MapContainer {
     private app: App;
     public settings: PluginSettings;
+    private readonly areas = new AreaPreviews();
     public viewSettings: ViewSettings;
     private parentEl: HTMLElement;
     /** If this container is based on a Bases query, the query result object. */
@@ -858,6 +860,7 @@ export class MapContainer {
         freezeMap: boolean = false,
     ) {
         if (this.settings.debug) console.time('updateMarkersToState');
+        const rebuildAreas = !!this.state.areaPreviews !== !!state.areaPreviews;
         if (!this.isOpen) {
             console.log('Skipping closed map container:', this);
             return;
@@ -873,7 +876,7 @@ export class MapContainer {
         this.state = structuredClone(state);
 
         // forceRecreate means we want to reset the layers before calling the real updateMapLayers
-        if (forceRecreate) this.updateMapLayers([]);
+        if (forceRecreate || rebuildAreas) this.updateMapLayers([]);
         this.updateMapLayers(allLayers);
         // There are multiple layers of safeguards here, in an attempt to minimize the cases where a series
         // of interactions and async updates compete over the map.
@@ -1175,6 +1178,12 @@ export class MapContainer {
                 }
             },
         );
+        if (
+            this.state.areaPreviews &&
+            marker.opacity === 0 &&
+            !utils.isMobile(this.app)
+        )
+            this.areas.attach(newMarker, marker, this.plugin);
         return newMarker;
     }
 

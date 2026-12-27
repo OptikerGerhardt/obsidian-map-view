@@ -1,0 +1,80 @@
+.leaflet-marker-icon.mv-area-marker {
+    background: none !important;
+    pointer-events: none;
+    overflow: visible;
+}
+.mv-area-spot {
+    position: absolute;
+    bottom: -7px;
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle closest-side,
+        #15192166,
+        #15192133 60%,
+        transparent
+    );
+    pointer-events: auto;
+}
+.mv-area-shape {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    bottom: 22%;
+    left: 10%;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--interactive-accent);
+    color: white;
+}
+.mv-area-shape > svg.mv-outline {
+    width: 75%;
+    height: 75%;
+    margin: 0;
+    position: static;
+    transform: none !important;
+}
+.mv-area-marker .mv-area-shape {
+    width: 78px;
+    bottom: 16px;
+    left: 50%;
+    translate: -50% 0;
+    scale: 0;
+    transform-origin: 50% calc(100% + 16px);
+    opacity: 0;
+    transition:
+        opacity 130ms ease,
+        scale 195ms ease-out;
+}
+.mv-area-marker:hover .mv-area-shape,
+.mv-area-marker.mv-drag-ghost .mv-area-shape {
+    scale: 1;
+    opacity: 1;
+    pointer-events: auto;
+}
+.mv-area-marker:hover .mv-area-spot {
+    opacity: 0;
+}
+.mv-area-marker:hover {
+    z-index: 9999 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mv-area-marker .mv-area-shape {
+        transition: none;
+    }
+}
+
+.mv-area-marker .mv-area-shape::before {
+    content: '';
+    position: absolute;
+    inset: 70% 10% -16px;
+    background-color: inherit;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    z-index: -1;
+}
+.mv-ring-face .mv-area-shape {
+    rotate: calc(-1 * var(--rotation));
+}

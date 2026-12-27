@@ -184,6 +184,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
         autoFit: false,
         lock: false,
         showLinks: false,
+        areaPreviews: false,
         linkColor: 'red',
         markerLabels: 'off',
         editMode: false,

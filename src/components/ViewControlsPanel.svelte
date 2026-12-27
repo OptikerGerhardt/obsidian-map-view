@@ -405,6 +405,12 @@
                             >
                         </div>
 
+                        <label
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.areaPreviews}
+                            /> Preview Zero-Opacity Markers</label
+                        >
                         <select
                             class="dropdown mv-map-control"
                             bind:value={mapState.markerLabels}

@@ -24,6 +24,7 @@ export type MapState = {
     /** Whether to show links as edges on the map */
     showLinks: boolean;
     /** Color to use for edges */
+    areaPreviews?: boolean;
     linkColor: string;
     /** Marker labels */
     markerLabels: 'off' | 'left' | 'right';
@@ -86,6 +87,7 @@ export function areStatesEqual(
         state1.embeddedHeight === state2.embeddedHeight &&
         state1.autoFit === state2.autoFit &&
         state1.lock === state2.lock &&
+        !!state1.areaPreviews === !!state2.areaPreviews &&
         state1.linkColor == state2.linkColor &&
         state1.showLinks == state2.showLinks &&
         state1.followActiveNote == state2.followActiveNote &&
@@ -106,6 +108,9 @@ export function stateToRawObject(state: MapState) {
         autoFit: state.autoFit,
         lock: state.lock,
         showLinks: state.showLinks,
+        ...(state.areaPreviews !== undefined && {
+            areaPreviews: state.areaPreviews,
+        }),
         linkColor: state.linkColor,
         markerLabels: state.markerLabels,
         ...(state.embeddedHeight && { embeddedHeight: state.embeddedHeight }),
@@ -132,6 +137,10 @@ export function stateFromParsedUrl(obj: any) {
             obj.chosenMapSource != null ? parseInt(obj.chosenMapSource) : null,
         autoFit: obj?.autoFit,
         lock: obj?.lock,
+        ...(obj?.areaPreviews != null && {
+            areaPreviews:
+                obj.areaPreviews === true || obj.areaPreviews === 'true',
+        }),
         showLinks:
             obj.showLinks != null
                 ? obj.showLinks === 'true' || obj.showLinks === true
