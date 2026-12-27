@@ -356,3 +356,301 @@ div.map-view-highlight.marker-cluster {
     margin: 0;
     width: 100%;
 }
+
+/* Optional marker previews */
+.mv-preview-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.leaflet-marker-icon.mv-cover-pin {
+    background: none !important;
+    overflow: visible;
+    filter: none;
+}
+.mv-cover-pin .mv-pin-body {
+    position: absolute;
+    bottom: calc(100% - 42px);
+    left: 17px;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 42px;
+}
+.leaflet-marker-icon.mv-area-pin {
+    pointer-events: none;
+}
+.mv-area-pin .mv-pin-body {
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+@media (hover: hover) {
+    .mv-cover-pin:hover .mv-pin-body {
+        width: 86px;
+        height: 106px;
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .mv-cover-pin:hover {
+        z-index: 99999 !important;
+    }
+}
+.mv-pin-body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--pin-color);
+    clip-path: polygon(9% 62%, 91% 62%, 50% 100%);
+}
+.mv-cover-pin .mv-pin-head {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background-color: var(--pin-color);
+    color: white;
+}
+.mv-cover-pin .mv-pin-head > svg {
+    position: static !important;
+    margin: 0 !important;
+    width: 50% !important;
+    height: 50% !important;
+    transform: none !important;
+}
+.mv-cover-pin .mv-pin-title {
+    position: absolute;
+    top: 42px;
+    padding-top: 3px;
+    left: 17px;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    white-space: nowrap;
+    color: white;
+    font: 600 12px/1.2 var(--font-interface);
+    text-shadow:
+        0 1px 3px #111,
+        0 0 4px #111;
+}
+/* Map View radial pin preview */
+.mv-area-pin .mv-area-target {
+    position: absolute;
+    top: 35px;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle closest-side,
+        #15192166,
+        #15192133 60%,
+        transparent
+    );
+    pointer-events: auto;
+}
+.mv-area-pin:hover .mv-area-target {
+    opacity: 0;
+}
+.leaflet-container.mv-radial-enabled:where(
+        :not(.leaflet-zoom-anim, .leaflet-cluster-anim)
+    )
+    .marker-cluster {
+    clip-path: circle(50% at 50% 50%);
+    transition: clip-path 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.leaflet-container.mv-radial-enabled .marker-cluster > div {
+    transition: transform 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.leaflet-container.mv-radial-enabled .marker-cluster.mv-ring-center {
+    clip-path: circle(34% at 50% 50%);
+}
+.mv-ring-center > div {
+    transform: scale(0.68);
+}
+.mv-pin-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 980;
+    pointer-events: none;
+}
+/* Transparent annulus catches gap clicks, leaving the central cluster clickable. */
+.mv-pin-ring::before {
+    content: '';
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    transform: translate(-50%, -50%);
+    width: 112px;
+    height: 112px;
+    clip-path: path(
+        evenodd,
+        'M0 56a56 56 0 1 0 112 0a56 56 0 1 0 -112 0Z M46 56a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z'
+    );
+    pointer-events: auto;
+}
+.mv-pin-ring .mv-ring-item {
+    position: absolute;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    transform-origin: 0 0;
+    pointer-events: none;
+    cursor: pointer;
+    scale: 1;
+    opacity: 1;
+    transition:
+        scale 150ms ease-out,
+        opacity 150ms ease-out;
+}
+@starting-style {
+    .mv-pin-ring .mv-ring-item {
+        scale: 0.1;
+        opacity: 0;
+    }
+}
+.mv-pin-ring.mv-ring-leaving .mv-ring-item {
+    scale: 0;
+    opacity: 0;
+    transition-timing-function: ease-in;
+}
+.mv-pin-ring.mv-ring-leaving::before,
+.mv-pin-ring.mv-ring-leaving * {
+    pointer-events: none !important;
+}
+.mv-pin-ring .mv-ring-item:not(.mv-active) {
+    z-index: 1 !important;
+}
+.mv-pin-ring .mv-ring-item.mv-active {
+    z-index: 10 !important;
+}
+.mv-pin-ring .mv-ring-item:not(.mv-active) .mv-pin-body {
+    transition-duration: 85ms;
+}
+
+.mv-pin-ring .mv-ring-item.mv-cover-pin .mv-pin-body {
+    left: 0;
+    bottom: 0;
+    width: var(--pin-width);
+    height: calc(25px + var(--pin-width) / 2);
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(var(--rotation));
+    pointer-events: auto;
+}
+.mv-pin-ring .mv-ring-item .mv-pin-body::before {
+    clip-path: polygon(8% 35%, 92% 35%, 50% 100%);
+}
+.mv-pin-ring .mv-ring-item .mv-pin-head {
+    transform: rotate(calc(-1 * var(--rotation)));
+}
+.mv-pin-ring .mv-ring-item.mv-cover-pin.mv-active .mv-pin-body {
+    width: 80px;
+    height: 98px;
+}
+.mv-cover-pin .mv-pin-body {
+    transition:
+        width 195ms cubic-bezier(0.2, 0.78, 0.22, 1),
+        height 195ms cubic-bezier(0.2, 0.78, 0.22, 1),
+        opacity 150ms ease;
+}
+/* One reversible clock for both halves, including rapid direction changes. */
+@property --mv-cover-phase {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+.mv-cover-pin .mv-pin-head {
+    --mv-cover-phase: 0;
+    transition: --mv-cover-phase 195ms linear;
+}
+.mv-cover-pin .mv-pin-head.mv-picture {
+    --mv-cover-phase: 1;
+}
+.mv-pin-ring .mv-ring-item:not(.mv-active) .mv-pin-head {
+    transition-duration: 85ms;
+}
+.mv-cover-pin .mv-pin-head > :not(canvas) {
+    --mv-symbol: clamp(0, calc(1 - 2 * var(--mv-cover-phase)), 1);
+    opacity: calc(
+        var(--mv-symbol) * var(--mv-symbol) * (3 - 2 * var(--mv-symbol))
+    );
+}
+.mv-cover-pin .mv-pin-head canvas.mv-pin-cover {
+    --mv-photo: clamp(0, calc(2 * var(--mv-cover-phase) - 1), 1);
+    display: block;
+    opacity: var(--mv-photo);
+    scale: calc(var(--mv-photo) * (2 - var(--mv-photo)));
+    transform-origin: center;
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: mv-cover-ready 97.5ms ease-out;
+}
+/* A late decode still starts at the centre, even after the clock has finished. */
+@keyframes mv-cover-ready {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+.mv-cover-pin.mv-grabbable .mv-pin-body,
+.mv-grabbable .mv-area-target {
+    cursor: grab;
+}
+.mv-drag-origin .mv-pin-body,
+.mv-drag-origin .mv-area-target {
+    visibility: hidden;
+}
+.mv-dragging-pin,
+.mv-dragging-pin * {
+    cursor: grabbing !important;
+}
+.mv-drag-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1200;
+    pointer-events: none;
+}
+.mv-drag-ghost .mv-pin-body {
+    bottom: 0;
+    left: 0;
+    width: 86px;
+    height: 106px;
+    transition: none;
+    pointer-events: none;
+}
+.mv-drag-ghost .mv-pin-head {
+    transform: none;
+}
+.mv-ring-caption {
+    position: absolute;
+    z-index: 12;
+    pointer-events: none;
+    max-width: min(230px, 94%);
+    text-align: center;
+    color: white;
+    font: 600 13px/1.2 var(--font-interface);
+    text-shadow:
+        0 1px 3px #111,
+        0 0 4px #111;
+    overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mv-pin-ring .mv-ring-item,
+    .mv-cover-pin *,
+    .leaflet-container.mv-radial-enabled .marker-cluster,
+    .leaflet-container.mv-radial-enabled .marker-cluster > div {
+        animation: none !important;
+        transition: none !important;
+    }
+}

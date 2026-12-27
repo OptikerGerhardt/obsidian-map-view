@@ -412,7 +412,44 @@
                             <option value="off">No labels</option>
                             <option value="left">Left labels</option>
                             <option value="right">Right labels</option>
-                        </select>
+                        </select><label class="mv-preview-option"
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.pictureInMarker}
+                            />Picture in Marker</label
+                        >
+                        {#if mapState.pictureInMarker}<label
+                                >Picture Property<input
+                                    type="text"
+                                    class="mv-map-control"
+                                    placeholder="Leave empty for first picture in file"
+                                    bind:value={mapState.pictureProperty}
+                                /></label
+                            >{/if}
+                        <label class="mv-preview-option"
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.radialClusters}
+                            />Radial Cluster Preview</label
+                        >
+                        <label class="mv-preview-option"
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.areaPreviews}
+                            />Preview Zero-Opacity Markers</label
+                        >
+                        <label class="mv-preview-option"
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.plainMarkerNames}
+                            />Names Below Pins</label
+                        >
+                        <label class="mv-preview-option"
+                            ><input
+                                type="checkbox"
+                                bind:checked={mapState.dragPins}
+                            />Drag Pins in Edit Mode</label
+                        >
                     {/if}
                 </ViewCollapsibleSection>
             {/if}

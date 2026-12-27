@@ -10,6 +10,9 @@ import {
     BasesQueryResult,
     type Loc,
 } from 'obsidian';
+import { featureStyles } from './featureStyles';
+import { MarkerPreviews } from './markerPreviews';
+import { sameMarkerOptions } from './mapState';
 import * as leaflet from 'leaflet';
 // Ugly hack for obsidian-leaflet compatability, see https://github.com/esm7/obsidian-map-view/issues/6
 // @ts-ignore
@@ -106,6 +109,7 @@ export type ViewSettings = {
 };
 
 export class MapContainer {
+    private readonly previews: MarkerPreviews;
     private app: App;
     public settings: PluginSettings;
     public viewSettings: ViewSettings;
@@ -221,6 +225,7 @@ export class MapContainer {
         this.settings = settings;
         this.viewSettings = viewSettings;
         this.plugin = plugin;
+        this.previews = new MarkerPreviews(this, app, plugin);
         this.app = app;
         this.plugin.registerMapContainer(this);
         this.mapContainerId = MapContainer.staticMaxMapContainerId;
@@ -356,6 +361,7 @@ export class MapContainer {
     }
 
     onClose() {
+        this.previews.dispose();
         this.isOpen = false;
         unregisterLocationUpdates(this);
     }
@@ -505,7 +511,9 @@ export class MapContainer {
             const chosenMapSource = this.getMapSource();
             const attribution =
                 chosenMapSource.urlLight ===
-                DEFAULT_SETTINGS.mapSources[0].urlLight
+                    DEFAULT_SETTINGS.mapSources[0].urlLight ||
+                chosenMapSource.urlLight ===
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
                     ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                     : '';
             let revertMap = false;
@@ -770,8 +778,13 @@ export class MapContainer {
 
         if (this.settings.showClusterPreview) {
             this.display.clusterGroup.on('clustermouseover', (event) => {
-                if (!utils.isMobile(this.app))
-                    this.openClusterPreviewPopup(event);
+                if (!utils.isMobile(this.app)) {
+                    if (
+                        !this.state.radialClusters ||
+                        !this.previews.openPinRing(event)
+                    )
+                        this.openClusterPreviewPopup(event);
+                }
             });
             this.display.clusterGroup.on('clustercontextmenu', (event) => {
                 if (utils.isMobile(this.app))
@@ -869,7 +882,18 @@ export class MapContainer {
             this.plugin.layerCache.layers,
             state,
         );
-        const forceRecreate = state.markerLabels != this.state.markerLabels;
+        const forceRecreate =
+            state.markerLabels != this.state.markerLabels ||
+            !sameMarkerOptions(state, this.state);
+        if (forceRecreate) this.previews.dispose();
+        this.display.map
+            .getContainer()
+            .classList.toggle(
+                'mv-radial-enabled',
+                !!state.radialClusters &&
+                    this.settings.showClusterPreview &&
+                    !utils.isMobile(this.app),
+            );
         this.state = structuredClone(state);
 
         // forceRecreate means we want to reset the layers before calling the real updateMapLayers
@@ -1089,7 +1113,17 @@ export class MapContainer {
             opacity: marker.opacity,
         });
 
-        if (this.state.markerLabels && this.state.markerLabels != 'off')
+        const customPin =
+            !utils.isMobile(this.app) &&
+            this.previews.attach(newMarker, marker);
+        if (
+            !(
+                customPin &&
+                (this.state.plainMarkerNames || marker.opacity === 0)
+            ) &&
+            this.state.markerLabels &&
+            this.state.markerLabels != 'off'
+        )
             newMarker.bindTooltip(marker.name, {
                 permanent: true,
                 direction: this.state.markerLabels,
@@ -1124,7 +1158,8 @@ export class MapContainer {
                 );
         });
 
-        this.addPopupHandlingEvents(newMarker, marker, 'element');
+        if (!customPin)
+            this.addPopupHandlingEvents(newMarker, marker, 'element');
         newMarker.on('remove', (_event: leaflet.LeafletMouseEvent) => {
             this.closeMarkerPopup(true);
         });
@@ -1999,10 +2034,12 @@ export class MapContainer {
 
     private newLeafletGeoJson(marker: GeoJsonLayer): leaflet.GeoJSON {
         const geoJsonLayer = leaflet.geoJSON(marker.geojson, {
-            style: {
+            style: (feature) => ({
                 ...marker.pathOptions,
-                bubblingMouseEvents: false, // This lets stuff like the 'contextmenu' event work
-            },
+                ...(this.settings.useFeatureStyles &&
+                    featureStyles(feature?.properties)),
+                bubblingMouseEvents: false,
+            }),
             onEachFeature: (feature: any, layer: leaflet.Layer) => {
                 // Features of type 'Point' are handled below
                 if (feature?.geometry?.type !== 'Point') {

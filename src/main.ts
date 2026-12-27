@@ -231,7 +231,22 @@ export default class MapViewPlugin extends Plugin {
                     const sectionInfo = ctx.getSectionInfo(el);
                     if (sectionInfo) {
                         const lineStart = sectionInfo.lineStart;
-                        const query = `path:"${ctx.sourcePath}" AND lines:${lineStart}-${lineStart}`;
+                        const pathQuery = `path:"${utils.escapeDoubleQuotes(ctx.sourcePath)}"`;
+                        let query = `${pathQuery} AND lines:${lineStart}-${lineStart}`;
+                        if (this.settings.geoJsonIncludeNote) {
+                            const file = this.app.vault.getFileByPath(
+                                ctx.sourcePath,
+                            );
+                            const sections =
+                                file &&
+                                this.app.metadataCache.getFileCache(file)
+                                    ?.sections;
+                            if (
+                                sections?.filter((s) => s.type === 'code')
+                                    .length === 1
+                            )
+                                query = pathQuery;
+                        }
                         let map = new EmbeddedMap(
                             el,
                             ctx,
@@ -243,7 +258,15 @@ export default class MapViewPlugin extends Plugin {
                         );
                         const fullState = mergeStates(
                             this.settings.defaultState,
-                            { query, lock: true, autoFit: true },
+                            {
+                                query,
+                                lock: !this.settings.geoJsonEmbedUnlocked,
+                                autoFit: true,
+                                ...(this.settings.geoJsonEmbedHeight && {
+                                    embeddedHeight:
+                                        this.settings.geoJsonEmbedHeight,
+                                }),
+                            },
                         );
                         await map.open(fullState);
                     }
